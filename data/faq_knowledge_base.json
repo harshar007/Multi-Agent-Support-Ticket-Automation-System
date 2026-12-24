@@ -1,0 +1,335 @@
+[
+  {
+    "doc_id": "FAQ-DEL-01",
+    "category": "Delivery",
+    "intent": "Track Order",
+    "title": "How to track an order in real time",
+    "question": "Where is my order and how do I track my package?",
+    "answer": "You can track your shipment anytime from 'My Orders' using your Order ID. Standard shipping takes 3\u20135 business days and Express takes 1\u20132 business days. Carrier scans can take up to 24 hours to appear after dispatch.",
+    "tags": [
+      "tracking",
+      "status",
+      "shipment",
+      "carrier"
+    ]
+  },
+  {
+    "doc_id": "FAQ-DEL-02",
+    "category": "Delivery",
+    "intent": "Delivery Delay",
+    "title": "Delayed shipment policy and compensation",
+    "question": "My delivery is delayed past the estimated arrival date.",
+    "answer": "We apologize for delays beyond the promised window. First, check the latest carrier scan in 'My Orders'. If a package shows no movement for 48 hours past ETA, we open a carrier trace immediately and waive shipping fees or offer a $10 courtesy credit.",
+    "tags": [
+      "delay",
+      "late",
+      "eta",
+      "carrier trace"
+    ]
+  },
+  {
+    "doc_id": "FAQ-DEL-03",
+    "category": "Delivery",
+    "intent": "Missing Package",
+    "title": "Package marked delivered but not received",
+    "question": "Tracking says delivered, but I cannot find my package.",
+    "answer": "Please check around side doors, mailrooms, lockers, and with neighbors. Sometimes carriers scan parcels up to 24 hours before drop-off. If it still has not arrived after 24 hours, report it with your Order ID for a free replacement or full refund.",
+    "tags": [
+      "missing",
+      "not received",
+      "delivered",
+      "stolen"
+    ]
+  },
+  {
+    "doc_id": "FAQ-DEL-04",
+    "category": "Delivery",
+    "intent": "Change Address",
+    "title": "Updating shipping address after ordering",
+    "question": "Can I change my delivery address after placing an order?",
+    "answer": "Shipping addresses can be updated within 60 minutes of placing an order under 'Edit Order' if it has not yet entered warehouse packing. Once shipped, we can request a carrier reroute or hold-for-pickup at the nearest hub.",
+    "tags": [
+      "address",
+      "reroute",
+      "shipping",
+      "update"
+    ]
+  },
+  {
+    "doc_id": "FAQ-DEL-05",
+    "category": "Delivery",
+    "intent": "Cancel Order",
+    "title": "Canceling an order before shipment",
+    "question": "How do I cancel my order before it ships?",
+    "answer": "Orders in 'Processing' status can be canceled directly in 'My Orders' with instant reversal. If the package has already left the warehouse, you may refuse delivery or initiate a free return within 30 days once it arrives.",
+    "tags": [
+      "cancel",
+      "before shipping",
+      "stop order"
+    ]
+  },
+  {
+    "doc_id": "FAQ-DEL-06",
+    "category": "Delivery",
+    "intent": "Wrong Address Delivery",
+    "title": "Order delivered to the wrong address",
+    "question": "My package was delivered to a different address or city.",
+    "answer": "If GPS delivery proof shows a wrong address, we immediately file a misdelivery claim with the courier and prioritize a replacement shipment via Express delivery at no extra cost.",
+    "tags": [
+      "wrong address",
+      "misdelivery",
+      "courier"
+    ]
+  },
+  {
+    "doc_id": "FAQ-REF-01",
+    "category": "Refund",
+    "intent": "Request Refund",
+    "title": "Standard 30-day return and refund policy",
+    "question": "How do I request a return and refund for my order?",
+    "answer": "Most unused items in original packaging qualify for a full refund within 30 days of delivery. Go to 'My Orders' -> 'Return Item' to generate a prepaid drop-off label. Refunds are triggered within 24 hours of carrier scan at our warehouse.",
+    "tags": [
+      "return",
+      "refund",
+      "30 days",
+      "prepaid label"
+    ]
+  },
+  {
+    "doc_id": "FAQ-REF-02",
+    "category": "Refund",
+    "intent": "Refund Status",
+    "title": "Refund processing timeline",
+    "question": "How long does it take to receive my refund?",
+    "answer": "Once approved, refunds appear in 1\u20132 business days for store credit, 3\u20135 business days for UPI/wallets/PayPal, and 5\u20137 business days for credit/debit cards depending on your bank.",
+    "tags": [
+      "refund status",
+      "timeline",
+      "processing",
+      "bank"
+    ]
+  },
+  {
+    "doc_id": "FAQ-REF-03",
+    "category": "Refund",
+    "intent": "Partial Refund",
+    "title": "Partial refunds and missing refund amount",
+    "question": "Why did I receive a partial refund instead of the full amount?",
+    "answer": "Partial refunds can occur if return shipping fees apply on discretionary returns, a promotional bundle discount was adjusted, or items were returned missing accessories. Share your Order ID and we will provide a line-by-line refund breakdown.",
+    "tags": [
+      "partial",
+      "short refund",
+      "discount",
+      "breakdown"
+    ]
+  },
+  {
+    "doc_id": "FAQ-REF-04",
+    "category": "Refund",
+    "intent": "Return/Exchange",
+    "title": "Exchanging an item for another size or color",
+    "question": "Can I exchange an item instead of requesting a refund?",
+    "answer": "Yes! Instant exchanges are free for size, color, or variant swaps within 30 days. Select 'Exchange Item' in 'My Orders'; your replacement ships as soon as the return label is scanned by the carrier.",
+    "tags": [
+      "exchange",
+      "size",
+      "color",
+      "swap"
+    ]
+  },
+  {
+    "doc_id": "FAQ-REF-05",
+    "category": "Refund",
+    "intent": "Cancel Order",
+    "title": "Refund after order cancellation",
+    "question": "I canceled my order \u2014 when will my money be refunded?",
+    "answer": "Canceled orders release payment authorizations immediately. Debit/credit card banks typically remove the pending hold or post the refund within 3\u20135 business days.",
+    "tags": [
+      "canceled",
+      "reversal",
+      "authorization"
+    ]
+  },
+  {
+    "doc_id": "FAQ-REF-06",
+    "category": "Refund",
+    "intent": "Refund Not Received",
+    "title": "Troubleshooting delayed refunds past 7 business days",
+    "question": "My refund was issued over a week ago but is not in my account.",
+    "answer": "Please check your bank statement using the ARN (Acquirer Reference Number) in your refund confirmation email. If your bank cannot locate it after 7 business days, share the ARN with our Refunds team for a formal payment trace.",
+    "tags": [
+      "arn",
+      "missing refund",
+      "bank trace",
+      "delayed"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PAY-01",
+    "category": "Payment",
+    "intent": "Payment Failed",
+    "title": "Payment failed but money was deducted",
+    "question": "My payment failed during checkout yet my card was charged.",
+    "answer": "This is usually a temporary pending authorization caused by a network timeout between your bank and our payment gateway. Pending holds auto-reverse within 24\u201372 hours without needing a ticket. Do not retry more than once until the transaction status clears.",
+    "tags": [
+      "failed",
+      "deducted",
+      "pending",
+      "gateway"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PAY-02",
+    "category": "Payment",
+    "intent": "Double Charge",
+    "title": "Duplicate or double billing on an order",
+    "question": "I was charged twice for the same order.",
+    "answer": "Duplicate charges are flagged immediately by our billing system. One charge is typically an authorization hold that drops in 1\u20133 business days. If both charges settle, our Payments team reverses the duplicate charge immediately with priority SLA.",
+    "tags": [
+      "double charge",
+      "duplicate",
+      "billed twice"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PAY-03",
+    "category": "Payment",
+    "intent": "Invoice/Receipt",
+    "title": "Downloading GST/VAT invoices and receipts",
+    "question": "Where can I download a tax invoice or receipt for my purchase?",
+    "answer": "Tax invoices (PDF with GST/VAT breakdown) are available inside 'My Orders' -> 'Download Invoice' once an order ships. For company billing updates, submit the request within 7 days of invoice generation.",
+    "tags": [
+      "invoice",
+      "receipt",
+      "gst",
+      "vat",
+      "billing"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PAY-04",
+    "category": "Payment",
+    "intent": "Promo/Coupon Issue",
+    "title": "Promo code or gift card not applying at checkout",
+    "question": "Why is my discount code or gift card not working?",
+    "answer": "Verify the promo code's minimum order value, expiry date, and excluded categories. Only one promo code applies per order, though gift cards can stack. If eligible and rejected, send a screenshot or code name and we will adjust it manually.",
+    "tags": [
+      "coupon",
+      "promo",
+      "discount",
+      "gift card"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PAY-05",
+    "category": "Payment",
+    "intent": "Unauthorized Charge",
+    "title": "Suspected unauthorized or fraudulent transaction",
+    "question": "I see an unfamiliar charge on my card from your store.",
+    "answer": "Security is our top priority. Never share your full card number or CVV. Unauthorized charge reports are escalated immediately to our Fraud & Payments team to freeze the order, verify IP/device logs, and coordinate with your card issuer.",
+    "tags": [
+      "fraud",
+      "unauthorized",
+      "chargeback",
+      "security"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PAY-06",
+    "category": "Payment",
+    "intent": "Payment Method Update",
+    "title": "Supported payment methods and card declined tips",
+    "question": "Why does my credit card keep getting declined?",
+    "answer": "We accept Visa, Mastercard, Amex, PayPal, Apple Pay, Google Pay, UPI, and gift cards. Card declines are commonly caused by mismatched billing ZIP code, expired card details, or bank 3D-Secure blocks. Confirm with your issuer or try an alternate method.",
+    "tags": [
+      "declined",
+      "card",
+      "3ds",
+      "payment method"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PRD-01",
+    "category": "Product Issue",
+    "intent": "Damaged Item",
+    "title": "Item arrived damaged or broken in transit",
+    "question": "My product arrived cracked, dented, or broken.",
+    "answer": "We are very sorry your item arrived damaged! Keep the outer box and upload 2\u20133 photos of the damage along with your Order ID. We will ship a free replacement immediately or issue a full refund \u2014 no return drop-off required for shattered items.",
+    "tags": [
+      "damaged",
+      "broken",
+      "cracked",
+      "transit"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PRD-02",
+    "category": "Product Issue",
+    "intent": "Wrong Item",
+    "title": "Received wrong product, size, or color",
+    "question": "I received the wrong item instead of what I ordered.",
+    "answer": "We sincerely apologize for the packing mix-up. Please confirm the SKU/item printed on the packing slip and attach a photo. We will dispatch the correct item via Express shipping and email a prepaid return label for the mis-shipped product.",
+    "tags": [
+      "wrong item",
+      "mix-up",
+      "sku",
+      "incorrect"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PRD-03",
+    "category": "Product Issue",
+    "intent": "Defective Product",
+    "title": "Defective or malfunctioning item troubleshooting",
+    "question": "The item stopped working shortly after delivery.",
+    "answer": "For electronics and appliances, try a full power cycle and check the quick-start reset guide. If the defect persists within 30 days, you qualify for an instant replacement or full refund. After 30 days, our manufacturer warranty covers repair or replacement.",
+    "tags": [
+      "defective",
+      "stopped working",
+      "malfunction",
+      "broken"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PRD-04",
+    "category": "Product Issue",
+    "intent": "Missing Parts",
+    "title": "Missing accessories, manuals, or parts inside box",
+    "question": "My product box was missing cables, screws, or accessories.",
+    "answer": "Let us know which parts are missing from the 'What's in the Box' list along with your Order ID. We can ship a spare parts kit within 48 hours at no cost or swap the entire unit.",
+    "tags": [
+      "missing parts",
+      "cable",
+      "accessories",
+      "incomplete"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PRD-05",
+    "category": "Product Issue",
+    "intent": "Warranty/Defect",
+    "title": "Manufacturer warranty claims and coverage",
+    "question": "How do I file a warranty claim for a faulty product?",
+    "answer": "Most electronics include a 12-month limited warranty covering manufacturing defects (excluding accidental drops or liquid damage). Provide your Order ID, serial number, and a brief issue description to initiate your warranty claim.",
+    "tags": [
+      "warranty",
+      "serial number",
+      "claim",
+      "repair"
+    ]
+  },
+  {
+    "doc_id": "FAQ-PRD-06",
+    "category": "Product Issue",
+    "intent": "Product Inquiry",
+    "title": "Product specifications, compatibility, and safety",
+    "question": "Does this product match the listed dimensions and specifications?",
+    "answer": "Full dimensions, materials, and compatibility lists are displayed on the product detail page. If you received an item that significantly differs from its listing description or feels unsafe, escalate to our Product Quality team with photos for review and full refund.",
+    "tags": [
+      "specs",
+      "compatibility",
+      "not as described",
+      "safety"
+    ]
+  }
+]

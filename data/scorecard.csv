@@ -1,0 +1,13 @@
+Dimension,Metric,Value,Target,Status
+Classification,Category Accuracy (Test),100.00%,> 85%,PASS
+Classification,Priority Accuracy (Test),96.15%,> 80%,PASS
+Retrieval (RAG),Category Hit@3,95.19%,> 90%,PASS
+Retrieval (RAG),Intent Hit@3 / MRR,95.19% / 0.952,High,PASS
+Retrieval (RAG),Mean Top-1 Cosine Sim,0.816,> 0.45,PASS
+Response Quality,BLEU (smoothed),0.424,Higher is better,OK
+Response Quality,ROUGE-1 / ROUGE-2 / ROUGE-L,0.630 / 0.591 / 0.593,Higher is better,OK
+Response Quality,Order-ID Grounding Rate,100.00%,> 90%,PASS
+Operations,Auto-Resolve Rate,70.19%,>= 50%,PASS
+Operations,Escalation Rate,29.81%,<= 50%,PASS
+Operations,Avg Pipeline Latency,11.9 ms,< 500 ms,PASS
+Business Impact,Est. Time Reduction,79.2% (18m -> 3.7m),40%–70%,PASS
