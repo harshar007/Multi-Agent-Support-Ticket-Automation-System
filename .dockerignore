@@ -1,0 +1,24 @@
+# Environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+
+# VCS & editor metadata
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Docs & notebooks (not required to run streamlit_app.py)
+*.ipynb
+*.pdf
+README.md
+
+# Secrets & local OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

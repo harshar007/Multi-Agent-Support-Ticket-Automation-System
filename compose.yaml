@@ -1,0 +1,17 @@
+services:
+  support-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: multi-agent-support-platform:latest
+    container_name: multi-agent-support-platform
+    ports:
+      - "8501:8501"
+    environment:
+      # Optional: set in your shell or a local .env file to enable OpenAI gpt-4o-mini responses
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+    volumes:
+      # Persist SQLite DB, prompt hints, and live FAISS feedback updates across restarts
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    restart: unless-stopped
