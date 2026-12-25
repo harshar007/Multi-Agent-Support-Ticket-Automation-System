@@ -12,9 +12,13 @@ __pycache__/
 .vscode/
 .idea/
 
-# Docs & notebooks (not required to run streamlit_app.py)
+# Docs, notebooks & compose files (not required to run app/streamlit_app.py)
+notebooks/
+docs/
+docker/
 *.ipynb
 *.pdf
+compose.yaml
 README.md
 
 # Secrets & local OS files

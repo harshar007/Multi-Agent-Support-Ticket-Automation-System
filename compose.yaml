@@ -2,7 +2,7 @@ services:
   support-app:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: docker/Dockerfile
     image: multi-agent-support-platform:latest
     container_name: multi-agent-support-platform
     ports:

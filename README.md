@@ -12,7 +12,7 @@ An end-to-end **e-commerce customer support intelligence platform** powered by a
 - **Grounded Response Generation** — Prompt-engineered responses using a local grounded synthesizer by default, with an optional toggle for **OpenAI `gpt-4o-mini`** when `OPENAI_API_KEY` is set.
 - **Risk-Based Escalation Engine** — Combines model confidence, angry/negative sentiment, legal/fraud/safety keywords, repeat-contact cues, high-value orders (`>= $300`), ticket complexity, and RAG similarity to decide `AUTO_RESOLVE` vs. `ESCALATE`.
 - **3-Tier Memory & Continuous Learning** — Short-term session buffer, FAISS long-term vector memory, and SQLite audit tables (`tickets`, `agent_logs`, `resolutions`, `feedback`) plus persistent `data/prompt_hints.json` hints. Human corrections are indexed live into FAISS and boost/penalize retrieved sources.
-- **Interactive Web UI & API** — Full multi-tab Streamlit app (`streamlit_app.py`) with chat console, live agent traces, analytics dashboard, and ticket/log explorer, plus in-notebook FastAPI endpoints (`06_fastapi_backend_and_chat_ui.ipynb`).
+- **Interactive Web UI & API** — Full multi-tab Streamlit app (`app/streamlit_app.py`) with chat console, live agent traces, analytics dashboard, and ticket/log explorer, plus in-notebook FastAPI endpoints (`notebooks/06_fastapi_backend_and_chat_ui.ipynb`).
 
 ---
 
@@ -58,31 +58,40 @@ Customer Ticket (Streamlit Chat UI / Notebook Console / FastAPI Request)
 ## Repository Structure
 
 ```text
-.
-├── 00_overview_and_architecture.ipynb        # Architecture overview & artifact verification
-├── 01_data_preparation_and_eda.ipynb         # Synthetic dataset (520 tickets), 24 FAQs, EDA & 80/20 split
-├── 02_baseline_ml_and_sentiment.ipynb        # Logistic Regression vs Random Forest + VADER sentiment
-├── 03_rag_faiss_pipeline.ipynb               # TF-IDF+SVD embeddings, FAISS IndexFlatIP & Hit@K/MRR eval
-├── 04_multi_agent_langgraph_and_learning.ipynb # SQLite DB, 3-tier memory, 6 agents, LangGraph & feedback loop
-├── 05_evaluation_and_business_impact.ipynb   # Held-out test evaluation (n=104), metrics & impact dashboard
-├── 06_fastapi_backend_and_chat_ui.ipynb      # FastAPI REST endpoints (TestClient) & ipywidgets console
-├── streamlit_app.py                          # Standalone Streamlit web UI reusing saved artifacts & DB
-├── Multi-Agent Support Ticket Automation System.pdf # Project documentation
+Multi-Agent Support Ticket Automation System/
+├── app/
+│   └── streamlit_app.py                          # Standalone Streamlit web UI reusing saved artifacts & DB
+├── notebooks/
+│   ├── 00_overview_and_architecture.ipynb        # Architecture overview & artifact verification
+│   ├── 01_data_preparation_and_eda.ipynb         # Synthetic dataset (520 tickets), 24 FAQs, EDA & 80/20 split
+│   ├── 02_baseline_ml_and_sentiment.ipynb        # Logistic Regression vs Random Forest + VADER sentiment
+│   ├── 03_rag_faiss_pipeline.ipynb               # TF-IDF+SVD embeddings, FAISS IndexFlatIP & Hit@K/MRR eval
+│   ├── 04_multi_agent_langgraph_and_learning.ipynb # SQLite DB, 3-tier memory, 6 agents, LangGraph & feedback loop
+│   ├── 05_evaluation_and_business_impact.ipynb   # Held-out test evaluation (n=104), metrics & impact dashboard
+│   └── 06_fastapi_backend_and_chat_ui.ipynb      # FastAPI REST endpoints (TestClient) & ipywidgets console
 ├── artifacts/
-│   ├── category_model.joblib                 # TF-IDF + LogisticRegression (4 categories)
-│   ├── priority_model.joblib                 # TF-IDF + LogisticRegression (3 priorities)
-│   ├── rag_embedder.joblib                   # Fitted 128-dim TF-IDF + SVD embedder
-│   ├── rag_faiss.index                       # FAISS IndexFlatIP vector index (441 x 128)
-│   └── rag_metadata.json                     # Metadata & feedback boosts for indexed documents
-└── data/
-    ├── support_tickets.csv                   # Full synthetic dataset (520 rows)
-    ├── train_tickets.csv                     # Training split (416 rows)
-    ├── test_tickets.csv                      # Held-out test split (104 rows)
-    ├── faq_knowledge_base.json               # Curated e-commerce FAQ entries (24 items)
-    ├── evaluation_results.csv                # Per-ticket held-out evaluation output (104 rows)
-    ├── scorecard.csv                         # Summary benchmark scorecard (12 metrics)
-    ├── prompt_hints.json                     # Learned per-category prompt strategy hints
-    └── support_platform.db                   # SQLite database (tickets, agent_logs, resolutions, feedback)
+│   ├── category_model.joblib                     # TF-IDF + LogisticRegression (4 categories)
+│   ├── priority_model.joblib                     # TF-IDF + LogisticRegression (3 priorities)
+│   ├── rag_embedder.joblib                       # Fitted 128-dim TF-IDF + SVD embedder
+│   ├── rag_faiss.index                           # FAISS IndexFlatIP vector index (441 x 128)
+│   └── rag_metadata.json                         # Metadata & feedback boosts for indexed documents
+├── data/
+│   ├── support_tickets.csv                       # Full synthetic dataset (520 rows)
+│   ├── train_tickets.csv                         # Training split (416 rows)
+│   ├── test_tickets.csv                          # Held-out test split (104 rows)
+│   ├── faq_knowledge_base.json                   # Curated e-commerce FAQ entries (24 items)
+│   ├── evaluation_results.csv                    # Per-ticket held-out evaluation output (104 rows)
+│   ├── scorecard.csv                             # Summary benchmark scorecard (12 metrics)
+│   ├── prompt_hints.json                         # Learned per-category prompt strategy hints
+│   └── support_platform.db                       # SQLite database (tickets, agent_logs, resolutions, feedback)
+├── docker/
+│   └── Dockerfile                                # Container image for the Streamlit app
+├── docs/
+│   └── Multi-Agent Support Ticket Automation System.pdf # Project documentation
+├── .dockerignore
+├── compose.yaml                                  # Docker Compose service & bind-mount config
+├── requirements.txt                              # Pinned runtime dependencies
+└── README.md
 ```
 
 ---
@@ -101,7 +110,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 Pre-trained artifacts and data files are already included in `artifacts/` and `data/`, so you can launch the UI right away:
 
 ```powershell
-.\.venv\Scripts\streamlit.exe run streamlit_app.py
+.\.venv\Scripts\streamlit.exe run app/streamlit_app.py
 ```
 
 The app provides three tabs:
@@ -115,14 +124,14 @@ To let `ResponseAgent` call OpenAI (`gpt-4o-mini`) instead of the default local 
 
 ```powershell
 $env:OPENAI_API_KEY = "sk-..."
-.\.venv\Scripts\streamlit.exe run streamlit_app.py
+.\.venv\Scripts\streamlit.exe run app/streamlit_app.py
 ```
 
 If no key is configured or the request fails, the app falls back automatically to the local grounded synthesizer.
 
 ### 3. Run with Docker (Optional)
 
-Requires Docker Desktop (or Docker Engine with Compose). The container serves `streamlit_app.py` on port `8501` and bind-mounts `./data` and `./artifacts` so SQLite tickets, `prompt_hints.json`, and live FAISS feedback updates persist across restarts:
+Requires Docker Desktop (or Docker Engine with Compose). The container serves `app/streamlit_app.py` on port `8501` and bind-mounts `./data` and `./artifacts` so SQLite tickets, `prompt_hints.json`, and live FAISS feedback updates persist across restarts:
 
 ```powershell
 docker compose up --build
@@ -140,13 +149,13 @@ docker compose down
 
 To regenerate all datasets, models, FAISS index, database records, and evaluation reports from scratch, execute the notebooks sequentially:
 
-1. `00_overview_and_architecture.ipynb`
-2. `01_data_preparation_and_eda.ipynb`
-3. `02_baseline_ml_and_sentiment.ipynb`
-4. `03_rag_faiss_pipeline.ipynb`
-5. `04_multi_agent_langgraph_and_learning.ipynb`
-6. `05_evaluation_and_business_impact.ipynb`
-7. `06_fastapi_backend_and_chat_ui.ipynb`
+1. `notebooks/00_overview_and_architecture.ipynb`
+2. `notebooks/01_data_preparation_and_eda.ipynb`
+3. `notebooks/02_baseline_ml_and_sentiment.ipynb`
+4. `notebooks/03_rag_faiss_pipeline.ipynb`
+5. `notebooks/04_multi_agent_langgraph_and_learning.ipynb`
+6. `notebooks/05_evaluation_and_business_impact.ipynb`
+7. `notebooks/06_fastapi_backend_and_chat_ui.ipynb`
 
 ---
 
@@ -173,7 +182,7 @@ Results recorded in [`data/scorecard.csv`](data/scorecard.csv) from the held-out
 
 ---
 
-## FastAPI Endpoints (`06_fastapi_backend_and_chat_ui.ipynb`)
+## FastAPI Endpoints (`notebooks/06_fastapi_backend_and_chat_ui.ipynb`)
 
 Notebook `06` defines and tests the following REST endpoints via FastAPI `TestClient`:
 
