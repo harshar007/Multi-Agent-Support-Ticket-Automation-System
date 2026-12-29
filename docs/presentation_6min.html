@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6-Minute Presentation Guide — Multi-Agent Support Ticket Automation System</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f9;
+      --border: #dce3ee;
+      --text: #182230;
+      --muted: #526071;
+      --accent: #2563eb;
+      --accent-soft: #e8f0fe;
+      --green: #0f766e;
+      --green-soft: #e6f6f4;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #182235;
+      --border: #263449;
+      --text: #e5ecf6;
+      --muted: #9aa9bd;
+      --accent: #60a5fa;
+      --accent-soft: #172a47;
+      --green: #2dd4bf;
+      --green-soft: #102f2f;
+      --amber: #fbbf24;
+      --amber-soft: #33270d;
+      --red: #f87171;
+      --red-soft: #381818;
+      --code-bg: #070b14;
+      --code-text: #dbeafe;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Sticky Header & Timer Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .timer-seg {
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 78px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .toc h3 {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .toc a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.86rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toc-time {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 30px 30px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 68ch;
+      font-size: 0.98rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Timeline Bar */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 84px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 1.22rem;
+    }
+
+    .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .time-badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cue {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .timeline-bar {
+      display: grid;
+      grid-template-columns: 45fr 60fr 60fr 60fr 45fr 60fr 30fr;
+      gap: 4px;
+      margin: 12px 0 8px;
+    }
+
+    .tseg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 8px;
+      text-align: center;
+      transition: transform 0.12s ease;
+    }
+
+    .tseg:hover {
+      transform: translateY(-2px);
+    }
+
+    .t1 { background: #dc2626; }
+    .t2 { background: #2563eb; }
+    .t3 { background: #4f46e5; }
+    .t4 { background: #0f766e; }
+    .t5 { background: #059669; }
+    .t6 { background: #d97706; }
+    .t7 { background: #475569; }
+
+    /* Script Block */
+    .script {
+      border-left: 4px solid var(--accent);
+      background: var(--surface-alt);
+      padding: 16px 18px;
+      border-radius: 0 12px 12px 0;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .script p {
+      margin: 0 0 10px;
+    }
+
+    .script p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Problem / Goal grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .mini-box {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .mini-box.problem {
+      border-left: 4px solid var(--red);
+    }
+
+    .mini-box.goal {
+      border-left: 4px solid var(--green);
+    }
+
+    .mini-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+    }
+
+    .mini-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* 6-Agent Flow */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .agent-card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface);
+    }
+
+    .agent-step {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+    }
+
+    .agent-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .agent-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Routing pills */
+    .routing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .routing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .routing-table th,
+    .routing-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .routing-table th {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Code / Folder Tree */
+    .code-wrap {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 18px 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .folder-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .folder-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .folder-pill code {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* Scorecard Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table.scorecard {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.scorecard th,
+    table.scorecard td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    table.scorecard th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-pass {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .status-ok {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Checklist & Q&A */
+    ol.steps {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+
+    ol.steps li {
+      margin-bottom: 8px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-top: 10px;
+      background: var(--surface-alt);
+    }
+
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.94rem;
+    }
+
+    details p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 0.86rem;
+    }
+
+    code.inline {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.86em;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 10px 0 32px;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .toc {
+        position: static;
+      }
+      .pipeline,
+      .kpi-grid,
+      .two-col,
+      .routing-grid {
+        grid-template-columns: 1fr;
+      }
+      .timeline-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .topbar, .toc, .copy-btn {
+        display: none !important;
+      }
+      .container {
+        grid-template-columns: 1fr;
+        padding: 0;
+      }
+      .card, .hero {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      body {
+        background: #fff;
+        color: #000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">6:00 TALK</span>
+        <span>Multi-Agent Support Ticket Automation System</span>
+      </div>
+      <div class="controls">
+        <div class="timer-pill" title="Practice timer for your 6-minute talk">
+          <span id="timerDisplay">00:00</span>
+          <span style="color:var(--muted);font-weight:500;">/ 06:00</span>
+          <span class="timer-seg" id="timerSeg">Ready</span>
+        </div>
+        <button class="primary" id="startBtn" type="button">Start Timer</button>
+        <button id="resetBtn" type="button">Reset</button>
+        <button id="themeBtn" type="button">Dark Mode</button>
+        <button type="button" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="toc" aria-label="Presentation sections">
+      <h3>Outline</h3>
+      <a href="#overview"><span>Timing Map</span><span class="toc-time">6:00</span></a>
+      <a href="#s1"><span>1. Problem &amp; Goal</span><span class="toc-time">0:00–0:45</span></a>
+      <a href="#s2"><span>2. 6-Agent Flow</span><span class="toc-time">0:45–1:45</span></a>
+      <a href="#s3"><span>3. Folder Structure</span><span class="toc-time">1:45–2:45</span></a>
+      <a href="#s4"><span>4. Feedback Loop</span><span class="toc-time">2:45–3:45</span></a>
+      <a href="#s5"><span>5. Results &amp; Impact</span><span class="toc-time">3:45–4:30</span></a>
+      <a href="#s6"><span>6. Live Demo</span><span class="toc-time">4:30–5:30</span></a>
+      <a href="#s7"><span>7. Limits &amp; Close</span><span class="toc-time">5:30–6:00</span></a>
+      <a href="#qa"><span>Quick Q&amp;A</span><span class="toc-time">Prep</span></a>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <h1>6-Minute Presentation Guide</h1>
+        <p>
+          A ready-to-read walkthrough covering the <strong>problem</strong>, <strong>what you built</strong>,
+          the <strong>folder structure</strong>, <strong>continuous learning</strong>, <strong>benchmark metrics</strong>,
+          and your <strong>live Streamlit demo</strong>.
+        </p>
+        <div class="hero-stats">
+          <span class="hero-chip">6 LangGraph Agents</span>
+          <span class="hero-chip">520 Synthetic Tickets</span>
+          <span class="hero-chip">441 FAISS Vectors</span>
+          <span class="hero-chip">11.4 ms Avg Latency</span>
+          <span class="hero-chip">70.19% Auto-Resolved</span>
+        </div>
+      </section>
+
+      <section class="card" id="overview">
+        <div class="section-head">
+          <h2 class="section-title">Quick Timing Map</h2>
+          <span class="time-badge">Target pace: ~130 words/min</span>
+        </div>
+        <div class="timeline-bar">
+          <a class="tseg t1" href="#s1">1. Problem<br />45s</a>
+          <a class="tseg t2" href="#s2">2. 6 Agents<br />60s</a>
+          <a class="tseg t3" href="#s3">3. Folders<br />60s</a>
+          <a class="tseg t4" href="#s4">4. Learning<br />60s</a>
+          <a class="tseg t5" href="#s5">5. Results<br />45s</a>
+          <a class="tseg t6" href="#s6">6. Live Demo<br />60s</a>
+          <a class="tseg t7" href="#s7">7. Close<br />30s</a>
+        </div>
+        <p style="margin:8px 0 0;color:var(--muted);font-size:0.86rem;">
+          Click any colored block to jump directly to that part of the script. Use the <strong>Start Timer</strong> button above to rehearse.
+        </p>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="card" id="s1">
+        <div class="section-head">
+          <h2 class="section-title"><span class="num">1</span> The Problem &amp; Goal</h2>
+          <span class="time-badge">0:00 – 0:45 · 45 sec</span>
+        </div>
+        <span class="cue">Show on screen: Title slide or README.md</span>
+        <div class="script">
+          <p>
+            "Hi everyone. Today I'm presenting my <strong>Multi-Agent Customer Support Ticket Automation System</strong> for e-commerce.
+          </p>
+          <p>
+            <strong>The problem:</strong> Support teams spend most of their time replying to repetitive tickets—order tracking,
+            refund status, pending payments—while urgent issues like double charges, fraud cues, or safety hazards wait in the same queue.
+          </p>
+          <p>
+            <strong>The goal:</strong> Build a fast, auditable system that <strong>auto-resolves routine tickets</strong> with grounded answers,
+            <strong>immediately escalates high-risk or angry tickets</strong> to the right team with the right SLA, and
+            <strong>learns from human feedback</strong>—without sending every message to a slow, expensive LLM."
+          </p>
+        </div>
+        <div class="two-col">
+          <div class="mini-box problem">
+            <h4>Why Current Queues Struggle</h4>
+            <p>Repetitive FAQs bury critical tickets (double charges, safety hazards, angry customers) and create slow response times.</p>
+          </div>
+          <div class="mini-box goal">
+            <h4>What This System Fixes</h4>
+            <p>Fast local ML + FAISS RAG + deterministic escalation rules + human-in-the-loop learning + full SQLite audit trails.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="card" id="s2">
+        <div class="section-head">
+          <h2 class="section-title"><span class="num">2</span> What I Am Building — 6-Agent Pipeline</h2>
+          <span class="time-badge">0:45 – 1:45 · 60 sec</span>
+        </div>
+        <span class="cue">Show on screen: Architecture diagram in README.md</span>
+        <div class="script">
+          <p>
+            "Instead of one giant LLM prompt, I built a <strong>6-agent sequential workflow</strong> orchestrated with <strong>LangGraph</strong>.
+            Each agent has a single, inspectable job—from cleaning the incoming message to persisting the final audit trail and learning from corrections."
+          </p>
+        </div>
+
+        <div class="pipeline">
+          <div class="agent-card">
+            <div class="agent-step">Agent 1</div>
+            <div class="agent-name">IntakeAgent</div>
+            <p class="agent-desc">Cleans text, detects intent, runs VADER sentiment, scores urgency, and extracts entities (Order ID, dollar amount).</p>
+          </div>
+          <div class="agent-card">
+            <div class="agent-step">Agent 2</div>
+            <div class="agent-name">ClassificationAgent</div>
+            <p class="agent-desc">Predicts Category (4 classes) &amp; Priority (3 classes), computes confidence, and assigns team &amp; SLA.</p>
+          </div>
+          <div class="agent-card">
+            <div class="agent-step">Agent 3</div>
+            <div class="agent-name">RetrievalAgent (RAG)</div>
+            <p class="agent-desc">Searches FAISS <code class="inline">IndexFlatIP</code> over FAQs, resolved tickets, and learned fixes with feedback-aware re-ranking.</p>
+          </div>
+          <div class="agent-card">
+            <div class="agent-step">Agent 4</div>
+            <div class="agent-name">ResponseAgent</div>
+            <p class="agent-desc">Drafts a grounded, tone-aware reply using a local synthesizer by default (optional OpenAI <code class="inline">gpt-4o-mini</code> toggle).</p>
+          </div>
+          <div class="agent-card">
+            <div class="agent-step">Agent 5</div>
+            <div class="agent-name">EscalationAgent</div>
+            <p class="agent-desc">Scores risk (confidence, anger, fraud/safety keywords, order ≥ $300, repeat contact, RAG score) → <code class="inline">AUTO_RESOLVE</code> / <code class="inline">ESCALATE</code>.</p>
+          </div>
+          <div class="agent-card">
+            <div class="agent-step">Agent 6</div>
+            <div class="agent-name">LearningLoggingAgent</div>
+            <p class="agent-desc">Saves ticket, step-by-step agent logs, and resolution in SQLite and updates short-term session memory.</p>
+          </div>
+        </div>
+
+        <div class="routing-grid">
+          <div class="mini-box">
+            <h4>Team Routing</h4>
+            <table class="routing-table">
+              <tr><th>Category</th><th>Assigned Team</th></tr>
+              <tr><td>Delivery</td><td>Logistics &amp; Delivery Team</td></tr>
+              <tr><td>Refund</td><td>Refunds &amp; Returns Team</td></tr>
+              <tr><td>Payment</td><td>Payments &amp; Billing Team</td></tr>
+              <tr><td>Product Issue</td><td>Product Quality Team</td></tr>
+            </table>
+          </div>
+          <div class="mini-box">
+            <h4>SLA Targets</h4>
+            <table class="routing-table">
+              <tr><th>Priority</th><th>SLA Target</th></tr>
+              <tr><td><strong>High</strong></td><td>2 hours (Priority Queue)</td></tr>
+              <tr><td><strong>Medium</strong></td><td>12 hours (Standard Queue)</td></tr>
+              <tr><td><strong>Low</strong></td><td>24 hours (General Queue)</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="card" id="s3">
+        <div class="section-head">
+          <h2 class="section-title"><span class="num">3</span> Folder Structure Walkthrough</h2>
+          <span class="time-badge">1:45 – 2:45 · 60 sec</span>
+        </div>
+        <span class="cue">Show on screen: VS Code Explorer tree (top to bottom)</span>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button" data-copy="treeCode">Copy</button>
+          <pre id="treeCode">Multi-Agent Support Ticket Automation System/
+├── app/
+│   └── streamlit_app.py                  # Interactive web UI (chat, traces, analytics, DB explorer)
+├── notebooks/                            # Step-by-step build &amp; evaluation pipeline (00 -&gt; 06)
+│   ├── 00_overview_and_architecture.ipynb
+│   ├── 01_data_preparation_and_eda.ipynb
+│   ├── 02_baseline_ml_and_sentiment.ipynb
+│   ├── 03_rag_faiss_pipeline.ipynb
+│   ├── 04_multi_agent_langgraph_and_learning.ipynb
+│   ├── 05_evaluation_and_business_impact.ipynb
+│   └── 06_fastapi_backend_and_chat_ui.ipynb
+├── artifacts/                            # Saved models &amp; vector index loaded by the app
+│   ├── category_model.joblib             # TF-IDF + LogisticRegression (4 classes)
+│   ├── priority_model.joblib             # TF-IDF + LogisticRegression (3 classes)
+│   ├── rag_embedder.joblib               # 128-dim TF-IDF + SVD embedder
+│   ├── rag_faiss.index                   # FAISS IndexFlatIP vector index
+│   └── rag_metadata.json                 # 441 indexed doc entries + feedback boosts
+├── data/                                 # Datasets, SQLite DB &amp; evaluation outputs
+│   ├── support_tickets.csv               # Full synthetic dataset (520 tickets)
+│   ├── train_tickets.csv                 # Training split (416 rows)
+│   ├── test_tickets.csv                  # Held-out test split (104 rows)
+│   ├── faq_knowledge_base.json           # 24 curated e-commerce FAQs
+│   ├── support_platform.db               # SQLite (tickets, agent_logs, resolutions, feedback)
+│   ├── prompt_hints.json                 # Learned per-category prompt strategy hints
+│   ├── evaluation_results.csv            # Per-ticket held-out test output (104 rows)
+│   └── scorecard.csv                     # Summary benchmark metrics (12 metrics)
+├── docker/
+│   └── Dockerfile                        # Container image (Python 3.12-slim, port 8501, non-root)
+├── docs/
+│   ├── Multi-Agent Support Ticket Automation System.pdf
+│   ├── presentation_6min.md
+│   └── presentation_6min.html            # This guide
+├── compose.yaml                          # Runs app with persistent ./data &amp; ./artifacts volumes
+├── requirements.txt                      # Pinned runtime dependencies
+└── README.md                             # Overview, architecture &amp; quickstart</pre>
+        </div>
+
+        <div class="folder-summary">
+          <div class="folder-pill"><code>notebooks/</code><br />Tells the reproducible engineering story from raw data (`01`) to FastAPI (`06`).</div>
+          <div class="folder-pill"><code>artifacts/</code><br />Holds trained models &amp; FAISS index so the UI starts instantly with no retraining.</div>
+          <div class="folder-pill"><code>data/</code><br />Stores splits, SQLite database, scorecard, and live learned prompt hints.</div>
+          <div class="folder-pill"><code>app/</code><br />Standalone Streamlit console reusing saved artifacts and SQLite persistence.</div>
+          <div class="folder-pill"><code>docker/ + compose</code><br />Containerized deployment with bind mounts so feedback survives restarts.</div>
+        </div>
+
+        <div class="script" style="margin-top:14px;">
+          <p>
+            "I separated the repo by responsibility: <strong>notebooks/</strong> documents the full build pipeline from data prep to evaluation and API endpoints;
+            <strong>artifacts/</strong> stores the serialized classifiers, embedder, and FAISS index so the app launches immediately;
+            <strong>data/</strong> holds the 520-ticket dataset, SQLite audit database, scorecard, and learned prompt hints;
+            <strong>app/</strong> is the live Streamlit console; and <strong>docker/</strong> plus <strong>compose.yaml</strong> package it with persistent volumes."
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="card" id="s4">
+        <div class="section-head">
+          <h2 class="section-title"><span class="num">4</span> Continuous Learning &amp; Feedback Loop</h2>
+          <span class="time-badge">2:45 – 3:45 · 60 sec</span>
+        </div>
+        <span class="cue">Show on screen: notebooks/04_multi_agent_langgraph_and_learning.ipynb (feedback cell)</span>
+        <div class="script">
+          <p>
+            "When a human reviewer corrects a response, the system does <strong>not</strong> need a full model retrain. It updates three things live:
+          </p>
+          <ol class="steps">
+            <li><strong>Re-weight retrieved sources:</strong> boosts helpful docs or penalizes inaccurate ones in <code class="inline">artifacts/rag_metadata.json</code>.</li>
+            <li><strong>Expand vector memory live:</strong> inserts the verified correction straight into FAISS (currently <strong>441 docs</strong>: 24 FAQs + 416 resolved tickets + 1 learned fix).</li>
+            <li><strong>Persist prompt hints:</strong> saves a category-level hint into <code class="inline">data/prompt_hints.json</code>—for example, under <strong>Payment</strong>: <em>&ldquo;Always advise customers not to retry Klarna during customs clearance holds.&rdquo;</em></li>
+          </ol>
+          <p style="margin-top:10px;">
+            The very next similar ticket retrieves that verified fix immediately."
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="card" id="s5">
+        <div class="section-head">
+          <h2 class="section-title"><span class="num">5</span> Results &amp; Business Impact</h2>
+          <span class="time-badge">3:45 – 4:30 · 45 sec</span>
+        </div>
+        <span class="cue">Show on screen: notebooks/05_evaluation_and_business_impact.ipynb (2×2 dashboard)</span>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">100%</div><div class="kpi-label">Category Accuracy (n=104)</div></div>
+          <div class="kpi"><div class="kpi-val">70.19%</div><div class="kpi-label">Auto-Resolve Rate</div></div>
+          <div class="kpi"><div class="kpi-val">11.4 ms</div><div class="kpi-label">Avg Pipeline Latency</div></div>
+          <div class="kpi"><div class="kpi-val">79.2%</div><div class="kpi-label">Est. Time Reduction</div></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="scorecard">
+            <thead>
+              <tr><th>Dimension</th><th>Metric</th><th>Value</th><th>Target</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Classification</td><td>Category Accuracy (Test)</td><td><strong>100.00%</strong></td><td>&gt; 85%</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Classification</td><td>Priority Accuracy (Test)</td><td><strong>96.15%</strong></td><td>&gt; 80%</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Retrieval (RAG)</td><td>Category Hit@3</td><td><strong>95.19%</strong></td><td>&gt; 90%</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Retrieval (RAG)</td><td>Intent Hit@3 / MRR</td><td><strong>95.19% / 0.952</strong></td><td>High</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Retrieval (RAG)</td><td>Mean Top-1 Cosine Sim</td><td><strong>0.816</strong></td><td>&gt; 0.45</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Response Quality</td><td>BLEU (smoothed)</td><td><strong>0.424</strong></td><td>Higher is better</td><td><span class="status-ok">OK</span></td></tr>
+              <tr><td>Response Quality</td><td>ROUGE-1 / ROUGE-2 / ROUGE-L</td><td><strong>0.630 / 0.591 / 0.593</strong></td><td>Higher is better</td><td><span class="status-ok">OK</span></td></tr>
+              <tr><td>Response Quality</td><td>Order-ID Grounding Rate</td><td><strong>100.00%</strong></td><td>&gt; 90%</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Operations</td><td>Auto-Resolve Rate</td><td><strong>70.19%</strong></td><td>&ge; 50%</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Operations</td><td>Escalation Rate</td><td><strong>29.81%</strong></td><td>&le; 50%</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Operations</td><td>Avg Pipeline Latency</td><td><strong>11.4 ms</strong></td><td>&lt; 500 ms</td><td><span class="status-pass">PASS</span></td></tr>
+              <tr><td>Business Impact</td><td>Est. Time Reduction</td><td><strong>79.2% (18m → 3.7m)</strong></td><td>40%–70%</td><td><span class="status-pass">PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>Accuracy note:</strong> Figures above come directly from <code class="inline">data/scorecard.csv</code> (held-out test split, <code class="inline">n = 104</code>).
+          <code class="inline">README.md</code> lists <code class="inline">11.9 ms</code>—quote <strong>11.4 ms</strong> to match the scorecard CSV.
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="card" id="s6">
+        <div class="section-head">
+          <h2 class="section-title"><span class="num">6</span> Live Demo (Streamlit Console)</h2>
+          <span class="time-badge">4:30 – 5:30 · 60 sec</span>
+        </div>
+        <span class="cue">Open http://localhost:8501 in a browser tab before starting</span>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button" data-copy="launchCmd">Copy</button>
+          <pre id="launchCmd">.\.venv\Scripts\streamlit.exe run app/streamlit_app.py</pre>
+        </div>
+        <ol class="steps">
+          <li><strong>(20s) Routine Delivery ticket:</strong> Trigger a sample Delivery query → show <code class="inline">AUTO_RESOLVE</code>, expand <strong>Agent Logs</strong>, and show the top retrieved <strong>RAG Sources</strong>.</li>
+          <li><strong>(20s) High-risk Safety ticket:</strong> Trigger a Product/Safety sample → highlight risk score, <code class="inline">ESCALATE</code> decision, and the <strong>2-hour Priority SLA</strong>.</li>
+          <li><strong>(20s) Feedback &amp; Persistence:</strong> Submit a quick feedback correction → show the live FAISS doc count increment, then flash <strong>Analytics &amp; Evaluation</strong> and <strong>Ticket &amp; Log Explorer</strong> to prove SQLite persistence.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section class="card" id="s7">
+        <div class="section-head">
+          <h2 class="section-title"><span class="num">7</span> Deployment, Limits &amp; Close</h2>
+          <span class="time-badge">5:30 – 6:00 · 30 sec</span>
+        </div>
+        <span class="cue">Show on screen: compose.yaml / docker/Dockerfile</span>
+        <div class="script">
+          <p>
+            "To deploy it anywhere, <code class="inline">docker compose up --build</code> runs the app inside a slim non-root Python 3.12 container on port <code class="inline">8501</code>
+            with a <code class="inline">/_stcore/health</code> check and bind mounts for <code class="inline">./data</code> and <code class="inline">./artifacts</code> so tickets, prompt hints, and FAISS feedback persist across restarts.
+          </p>
+          <p>
+            To be transparent about current limitations: the 520-ticket dataset is synthetic, so real production traffic will be noisier;
+            dense neural embeddings would improve paraphrase recall; and setting <code class="inline">OPENAI_API_KEY</code> unlocks more natural phrasing beyond the default local synthesizer.
+          </p>
+          <p>
+            Thank you—I'm happy to take questions!"
+          </p>
+        </div>
+      </section>
+
+      <!-- Q&A -->
+      <section class="card" id="qa">
+        <div class="section-head">
+          <h2 class="section-title">Quick Q&amp;A Cheat Sheet</h2>
+          <span class="time-badge">Backup Prep</span>
+        </div>
+        <details open>
+          <summary>Why not send every ticket directly to an LLM?</summary>
+          <p>Local ML + FAISS + rules deliver <strong>11.4 ms</strong> latency, minimal cost, deterministic safety/escalation guardrails, and full step-by-step audit logs—while still allowing optional OpenAI <code class="inline">gpt-4o-mini</code> drafting.</p>
+        </details>
+        <details>
+          <summary>How do you prevent bad automated replies from reaching angry customers?</summary>
+          <p>Multi-signal escalation checks confidence (<code class="inline">&lt; 0.60</code>), angry/negative sentiment, legal/fraud/safety keywords, high-value orders (<code class="inline">&ge; $300</code>), repeat-contact cues, complexity, and RAG similarity before allowing <code class="inline">AUTO_RESOLVE</code>.</p>
+        </details>
+        <details>
+          <summary>Does human feedback retrain the ML models?</summary>
+          <p>No full retrain required. Feedback immediately re-weights FAISS source scores, inserts the verified resolution live into vector memory, and saves category-specific prompt hints in <code class="inline">data/prompt_hints.json</code>.</p>
+        </details>
+        <details>
+          <summary>What is included in the FastAPI backend?</summary>
+          <p>Notebook <code class="inline">06_fastapi_backend_and_chat_ui.ipynb</code> defines and tests <code class="inline">/health</code>, <code class="inline">/ticket</code>, <code class="inline">/ticket/{ticket_id}</code>, <code class="inline">/process</code>, <code class="inline">/logs/{ticket_id}</code>, <code class="inline">/feedback</code>, and <code class="inline">/metrics</code> via FastAPI <code class="inline">TestClient</code>.</p>
+        </details>
+        <details>
+          <summary>What does Docker run?</summary>
+          <p>A <code class="inline">python:3.12-slim</code> container serving <code class="inline">app/streamlit_app.py</code> on port <code class="inline">8501</code> as non-root <code class="inline">appuser</code> with <code class="inline">libgomp1</code> for FAISS/scikit-learn, a health check, and persistent <code class="inline">./data</code> and <code class="inline">./artifacts</code> volumes.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Multi-Agent Support Ticket Automation System · Offline 6-Minute Reading &amp; Rehearsal Guide
+  </footer>
+
+  <script>
+    // Dark / Light theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    const savedTheme = localStorage.getItem("pres_theme");
+    if (savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "Light Mode";
+    }
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("pres_theme", "light");
+        themeBtn.textContent = "Dark Mode";
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("pres_theme", "dark");
+        themeBtn.textContent = "Light Mode";
+      }
+    });
+
+    // Copy buttons
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          const old = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = old), 1400);
+        } catch {
+          btn.textContent = "Select & Copy";
+        }
+      });
+    });
+
+    // 6-minute rehearsal timer
+    const segments = [
+      { end: 45, label: "1. Problem" },
+      { end: 105, label: "2. 6 Agents" },
+      { end: 165, label: "3. Folders" },
+      { end: 225, label: "4. Learning" },
+      { end: 270, label: "5. Results" },
+      { end: 330, label: "6. Live Demo" },
+      { end: 360, label: "7. Close" }
+    ];
+    let seconds = 0;
+    let timerId = null;
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerSeg = document.getElementById("timerSeg");
+    const startBtn = document.getElementById("startBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatTime(s) {
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTime(seconds);
+      if (seconds === 0 && !timerId) {
+        timerSeg.textContent = "Ready";
+        return;
+      }
+      const seg = segments.find((x) => seconds < x.end);
+      timerSeg.textContent = seg ? seg.label : "Done!";
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        startBtn.textContent = "Resume";
+        return;
+      }
+      startBtn.textContent = "Pause";
+      updateTimerUI();
+      timerId = setInterval(() => {
+        seconds += 1;
+        updateTimerUI();
+        if (seconds >= 360) {
+          clearInterval(timerId);
+          timerId = null;
+          startBtn.textContent = "Start Timer";
+        }
+      }, 1000);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      seconds = 0;
+      startBtn.textContent = "Start Timer";
+      updateTimerUI();
+    });
+
+    // Highlight active section in TOC
+    const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+    const sections = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            tocLinks.forEach((a) =>
+              a.classList.toggle("active", a.getAttribute("href") === `#${entry.target.id}`)
+            );
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0.05 }
+    );
+    sections.forEach((s) => observer.observe(s));
+  </script>
+</body>
+</html>
