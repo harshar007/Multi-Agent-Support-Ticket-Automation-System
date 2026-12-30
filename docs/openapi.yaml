@@ -1,0 +1,743 @@
+openapi: 3.0.3
+info:
+  title: Multi-Agent Customer Support Intelligence Platform API
+  version: 1.0.0
+  description: |
+    OpenAPI (Swagger) specification for the FastAPI backend defined in
+    `notebooks/06_fastapi_backend_and_chat_ui.ipynb`.
+
+    The API exposes a 6-agent **LangGraph** support ticket automation pipeline:
+    1. **IntakeAgent** — text cleaning, entity extraction, intent, urgency, and VADER sentiment
+    2. **ClassificationAgent** — Category & Priority prediction (TF-IDF + Logistic Regression)
+    3. **RetrievalAgent** — FAISS vector similarity search (`top_k=3`)
+    4. **ResponseAgent** — tone-matched, RAG-grounded reply synthesis
+    5. **EscalationAgent** — risk-gated `AUTO_RESOLVE` vs. `ESCALATE` decision
+    6. **LearningLoggingAgent** — SQLite persistence, short-term memory, and human-feedback learning
+
+    **Auto-Resolve Gate Rule:**
+    A ticket is marked `AUTO_RESOLVE` (`RESOLVED_AUTO`) only when `risk_score < 0.45`
+    and no hard trigger fires (low confidence `< 0.60`, angry sentiment / VADER `<= -0.58`,
+    or fraud/legal/chargeback/safety keywords). Otherwise it is marked `ESCALATE`
+    (`AWAITING_HUMAN`) with an SLA target (`2h` High, `12h` Medium, `24h` Low).
+servers:
+  - url: http://localhost:8000
+    description: Local FastAPI server (default when served via uvicorn)
+tags:
+  - name: System
+    description: Service health and live operational metrics
+  - name: Tickets
+    description: Submit, process, and retrieve customer support tickets
+  - name: Audit
+    description: Inspect step-by-step multi-agent execution traces
+  - name: Feedback
+    description: Human-in-the-loop feedback and FAISS long-term memory updates
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Health check
+      description: Returns API status, active agent count, and the number of indexed FAISS documents.
+      operationId: api_health
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                status: ok
+                agents: 6
+                faiss_docs: 441
+
+  /ticket:
+    post:
+      tags: [Tickets]
+      summary: Submit a raw support ticket
+      description: Stores a ticket in SQLite with status `RECEIVED` without running the 6-agent pipeline.
+      operationId: api_submit_ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketSubmitRequest"
+            example:
+              ticket_id: API-TEST-01
+              customer_id: GUEST
+              order_id: ORD-2026-31002
+              ticket_text: Can I get a GST invoice for order ORD-2026-31002?
+              session_id: api-session
+      responses:
+        "200":
+          description: Ticket stored successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketSubmitResponse"
+              example:
+                ticket_id: API-TEST-01
+                status: RECEIVED
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+
+  /ticket/{ticket_id}:
+    get:
+      tags: [Tickets]
+      summary: Retrieve a stored ticket
+      description: Returns the full SQLite `tickets` row for the given `ticket_id`.
+      operationId: api_get_ticket
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          description: Unique ticket identifier (e.g., `API-TEST-01`, `UI-A1B2C3D4`, `LIVE-1234ABCD`)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticket found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketRecord"
+        "404":
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDetail"
+              example:
+                detail: Ticket API-MISSING not found
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+
+  /process:
+    post:
+      tags: [Tickets]
+      summary: Run the 6-agent LangGraph pipeline on a ticket
+      description: |
+        Executes intake, classification, FAISS RAG retrieval, response drafting,
+        risk-based escalation gating (`AUTO_RESOLVE` vs. `ESCALATE`), and SQLite
+        audit logging. Returns the decision, drafted/final reply, RAG sources,
+        and total pipeline latency.
+      operationId: api_process_ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketSubmitRequest"
+            examples:
+              autoResolve:
+                summary: Routine invoice request (AUTO_RESOLVE)
+                value:
+                  ticket_id: API-TEST-01
+                  customer_id: GUEST
+                  order_id: ORD-2026-31002
+                  ticket_text: Can I get a GST invoice for order ORD-2026-31002? Thanks!
+                  session_id: api-session
+              escalateSafety:
+                summary: Safety hazard report (ESCALATE)
+                value:
+                  ticket_id: API-ESC-01
+                  customer_id: GUEST
+                  order_id: ORD-2026-88330
+                  ticket_text: "DANGER! My Espresso Coffee Machine (ORD-2026-88330) started overheating and gave off a burning smell! Fire hazard — recall this immediately!"
+                  session_id: api-session
+      responses:
+        "200":
+          description: Ticket processed by all 6 agents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessTicketResponse"
+              examples:
+                autoResolve:
+                  summary: Auto-resolved response
+                  value:
+                    ticket_id: API-TEST-01
+                    category: Payment
+                    priority: Low
+                    assigned_team: Payments & Billing Team
+                    confidence_score: 0.6962
+                    sentiment: Positive
+                    decision: AUTO_RESOLVE
+                    escalation_reasons: []
+                    final_response: "We have sent the invoice for order ORD-2026-31002 to your registered email address."
+                    rag_sources:
+                      - TKT-1363
+                      - TKT-1303
+                      - TKT-1313
+                    processing_ms: 8.42
+                escalateSafety:
+                  summary: Escalated response
+                  value:
+                    ticket_id: API-ESC-01
+                    category: Product Issue
+                    priority: High
+                    assigned_team: Product Quality Team
+                    confidence_score: 0.91
+                    sentiment: Angry
+                    decision: ESCALATE
+                    escalation_reasons:
+                      - "Angry/strongly negative sentiment (Angry, -0.68)"
+                      - "Fraud, legal, chargeback, or safety keyword detected"
+                    final_response: "We are very sorry to hear about this safety issue with order ORD-2026-88330. Your ticket has been escalated to our Product Quality Team with a 2 hours (Priority Queue) SLA."
+                    rag_sources:
+                      - FAQ-018
+                      - TKT-1402
+                      - TKT-1198
+                    processing_ms: 11.2
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+
+  /logs/{ticket_id}:
+    get:
+      tags: [Audit]
+      summary: Get step-by-step agent logs for a ticket
+      description: Returns ordered execution logs from SQLite `agent_logs` for all 6 agents.
+      operationId: api_get_logs
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          description: Ticket identifier to fetch logs for
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Agent execution trace found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentLogsResponse"
+              example:
+                ticket_id: API-TEST-01
+                step_count: 6
+                logs:
+                  - log_id: 1
+                    ticket_id: API-TEST-01
+                    step_order: 1
+                    agent_name: IntakeAgent
+                    latency_ms: 0.85
+                    summary: "Detected intent=invoice_request, sentiment=Positive, urgency=Low"
+                    status: OK
+                    created_at: "2026-12-30T07:45:00+00:00"
+                    output:
+                      intent: invoice_request
+                      urgency: Low
+        "404":
+          description: No logs found for ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDetail"
+              example:
+                detail: No logs found
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+
+  /feedback:
+    post:
+      tags: [Feedback]
+      summary: Submit human feedback & trigger continuous learning
+      description: |
+        Records human review in SQLite `feedback` and updates FAISS long-term memory:
+        - **`is_correct: true`**: boosts grounding doc retrieval score (`+0.06`) and marks resolution verified in SQLite.
+        - **`is_correct: false`**: decreases grounding doc score (`-0.05`), optionally indexes `corrected_response` into FAISS (`+0.14` boost), and saves `comment` as a per-category prompt hint in `data/prompt_hints.json`.
+      operationId: api_feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackRequest"
+            examples:
+              positive:
+                summary: Approve automated response
+                value:
+                  ticket_id: API-TEST-01
+                  is_correct: true
+                  rating: 5
+                  comment: ""
+                  reviewer: api_reviewer
+              correction:
+                summary: Correct response & teach FAISS memory
+                value:
+                  ticket_id: API-TEST-01
+                  is_correct: false
+                  rating: 2
+                  corrected_response: "You can download your GST invoice directly from Orders > Invoice PDF within 24 hours of dispatch."
+                  comment: "Mention self-service invoice download path."
+                  reviewer: senior_agent
+      responses:
+        "200":
+          description: Feedback recorded and learning actions applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResponse"
+              example:
+                feedback_id: 2
+                ticket_id: API-TEST-01
+                is_correct: true
+                faiss_total_docs: 441
+                actions_taken:
+                  - "Boosted retrieval score of TKT-1363 (+0.06)"
+                  - "Marked resolution verified in SQLite"
+        "404":
+          description: Referenced ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDetail"
+              example:
+                detail: Ticket API-MISSING not found.
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+
+  /metrics:
+    get:
+      tags: [System]
+      summary: Fetch live operational KPIs
+      description: Aggregates live ticket, automation rate, feedback, learned resolution, and latency metrics from SQLite.
+      operationId: api_metrics
+      responses:
+        "200":
+          description: Current SQLite operational metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsResponse"
+              example:
+                total_tickets: 112
+                auto_resolved: 78
+                escalated: 34
+                automation_rate: 0.6964
+                feedback_count: 2
+                feedback_positive_rate: 0.5
+                learned_resolutions: 1
+                avg_processing_ms: 5.59
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, agents, faiss_docs]
+      properties:
+        status:
+          type: string
+          example: ok
+        agents:
+          type: integer
+          example: 6
+        faiss_docs:
+          type: integer
+          description: Total vectors currently indexed in FAISS
+          example: 441
+
+    TicketSubmitRequest:
+      type: object
+      required: [ticket_text]
+      properties:
+        ticket_id:
+          type: string
+          nullable: true
+          description: Optional custom ticket ID; auto-generated if omitted (`API-*` for `/ticket`, `LIVE-*` for `/process`).
+          example: API-TEST-01
+        customer_id:
+          type: string
+          default: GUEST
+          example: GUEST
+        order_id:
+          type: string
+          nullable: true
+          description: Optional order ID (also extracted automatically from `ticket_text` if present).
+          example: ORD-2026-31002
+        ticket_text:
+          type: string
+          minLength: 5
+          description: Raw customer support message.
+          example: Can I get a GST invoice for order ORD-2026-31002?
+        session_id:
+          type: string
+          default: api-session
+          example: api-session
+
+    TicketSubmitResponse:
+      type: object
+      required: [ticket_id, status]
+      properties:
+        ticket_id:
+          type: string
+          example: API-TEST-01
+        status:
+          type: string
+          enum: [RECEIVED]
+          example: RECEIVED
+
+    ProcessTicketResponse:
+      type: object
+      required:
+        - ticket_id
+        - category
+        - priority
+        - assigned_team
+        - confidence_score
+        - sentiment
+        - decision
+        - escalation_reasons
+        - final_response
+        - rag_sources
+        - processing_ms
+      properties:
+        ticket_id:
+          type: string
+          example: API-TEST-01
+        category:
+          type: string
+          enum: [Delivery, Payment, Product Issue, Refund]
+          example: Payment
+        priority:
+          type: string
+          enum: [High, Medium, Low]
+          example: Low
+        assigned_team:
+          type: string
+          enum:
+            - Logistics & Delivery Team
+            - Refunds & Returns Team
+            - Payments & Billing Team
+            - Product Quality Team
+          example: Payments & Billing Team
+        confidence_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Weighted confidence (`0.75 * category_conf + 0.25 * priority_conf`)
+          example: 0.6962
+        sentiment:
+          type: string
+          enum: [Angry, Negative, Neutral, Positive]
+          example: Positive
+        decision:
+          type: string
+          enum: [AUTO_RESOLVE, ESCALATE]
+          example: AUTO_RESOLVE
+        escalation_reasons:
+          type: array
+          items:
+            type: string
+          example: []
+        final_response:
+          type: string
+          example: "We have sent the invoice for order ORD-2026-31002 to your registered email address."
+        rag_sources:
+          type: array
+          items:
+            type: string
+          description: Top-3 retrieved FAISS document IDs (`FAQ-*`, `TKT-*`, or `LEARN-*`)
+          example: [TKT-1363, TKT-1303, TKT-1313]
+        processing_ms:
+          type: number
+          format: float
+          description: Total end-to-end 6-agent pipeline duration in milliseconds
+          example: 8.42
+
+    TicketRecord:
+      type: object
+      description: Full row stored in the SQLite `tickets` table.
+      properties:
+        ticket_id:
+          type: string
+        session_id:
+          type: string
+          nullable: true
+        customer_id:
+          type: string
+          nullable: true
+        order_id:
+          type: string
+          nullable: true
+        product:
+          type: string
+          nullable: true
+        amount_usd:
+          type: number
+          format: float
+          nullable: true
+        raw_text:
+          type: string
+        cleaned_text:
+          type: string
+          nullable: true
+        intent:
+          type: string
+          nullable: true
+        sentiment:
+          type: string
+          nullable: true
+          enum: [Angry, Negative, Neutral, Positive, null]
+        sentiment_score:
+          type: number
+          format: float
+          nullable: true
+        urgency:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+          enum: [Delivery, Payment, Product Issue, Refund, null]
+        priority:
+          type: string
+          nullable: true
+          enum: [High, Medium, Low, null]
+        assigned_team:
+          type: string
+          nullable: true
+        confidence_score:
+          type: number
+          format: float
+          nullable: true
+        decision:
+          type: string
+          nullable: true
+          enum: [AUTO_RESOLVE, ESCALATE, null]
+        escalation_score:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 1
+        escalation_reasons:
+          type: string
+          nullable: true
+          description: JSON-encoded array of escalation reason strings stored in SQLite
+          example: "[]"
+        sla_target:
+          type: string
+          nullable: true
+          example: "2 hours (Priority Queue)"
+        final_response:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [RECEIVED, RESOLVED_AUTO, AWAITING_HUMAN]
+          example: RESOLVED_AUTO
+        processing_ms:
+          type: number
+          format: float
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    AgentLogEntry:
+      type: object
+      properties:
+        log_id:
+          type: integer
+          example: 1
+        ticket_id:
+          type: string
+          example: API-TEST-01
+        step_order:
+          type: integer
+          minimum: 1
+          maximum: 6
+          example: 1
+        agent_name:
+          type: string
+          enum:
+            - IntakeAgent
+            - ClassificationAgent
+            - RetrievalAgent
+            - ResponseAgent
+            - EscalationAgent
+            - LearningLoggingAgent
+          example: IntakeAgent
+        latency_ms:
+          type: number
+          format: float
+          example: 0.85
+        summary:
+          type: string
+        status:
+          type: string
+          example: OK
+        created_at:
+          type: string
+          format: date-time
+        output:
+          type: object
+          additionalProperties: true
+          description: Parsed JSON payload produced by the agent
+
+    AgentLogsResponse:
+      type: object
+      required: [ticket_id, step_count, logs]
+      properties:
+        ticket_id:
+          type: string
+          example: API-TEST-01
+        step_count:
+          type: integer
+          example: 6
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentLogEntry"
+
+    FeedbackRequest:
+      type: object
+      required: [ticket_id, is_correct]
+      properties:
+        ticket_id:
+          type: string
+          example: API-TEST-01
+        is_correct:
+          type: boolean
+          example: true
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+          example: 5
+        corrected_response:
+          type: string
+          nullable: true
+          description: Optional human-corrected reply; indexed into FAISS when `is_correct` is `false`.
+        comment:
+          type: string
+          default: ""
+          description: Optional note; saved as a per-category prompt hint when `is_correct` is `false`.
+        reviewer:
+          type: string
+          default: api_reviewer
+          example: api_reviewer
+
+    FeedbackResponse:
+      type: object
+      required: [feedback_id, ticket_id, is_correct, faiss_total_docs, actions_taken]
+      properties:
+        feedback_id:
+          type: integer
+          example: 2
+        ticket_id:
+          type: string
+          example: API-TEST-01
+        is_correct:
+          type: boolean
+          example: true
+        faiss_total_docs:
+          type: integer
+          example: 441
+        actions_taken:
+          type: array
+          items:
+            type: string
+          example:
+            - "Boosted retrieval score of TKT-1363 (+0.06)"
+            - "Marked resolution verified in SQLite"
+
+    MetricsResponse:
+      type: object
+      required:
+        - total_tickets
+        - auto_resolved
+        - escalated
+        - automation_rate
+        - feedback_count
+        - feedback_positive_rate
+        - learned_resolutions
+        - avg_processing_ms
+      properties:
+        total_tickets:
+          type: integer
+          example: 112
+        auto_resolved:
+          type: integer
+          example: 78
+        escalated:
+          type: integer
+          example: 34
+        automation_rate:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          example: 0.6964
+        feedback_count:
+          type: integer
+          example: 2
+        feedback_positive_rate:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 1
+          example: 0.5
+        learned_resolutions:
+          type: integer
+          example: 1
+        avg_processing_ms:
+          type: number
+          format: float
+          example: 5.59
+
+    ErrorDetail:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+
+    ValidationError:
+      type: object
+      required: [loc, msg, type]
+      properties:
+        loc:
+          type: array
+          items:
+            oneOf:
+              - type: string
+              - type: integer
+        msg:
+          type: string
+        type:
+          type: string
+
+    HTTPValidationError:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValidationError"

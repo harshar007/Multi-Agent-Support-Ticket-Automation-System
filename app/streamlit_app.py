@@ -111,6 +111,133 @@ SAMPLE_TICKETS = {
     ),
 }
 
+PREBUILT_TICKETS = [
+    # Delivery
+    {
+        "id": "del-track",
+        "category": "Delivery",
+        "title": "Order Tracking",
+        "expected": "AUTO_RESOLVE",
+        "note": "Routine tracking request (Neutral, high confidence)",
+        "text": SAMPLE_TICKETS["Delivery (Auto-Resolve)"],
+    },
+    {
+        "id": "del-addr",
+        "category": "Delivery",
+        "title": "Change Shipping Address",
+        "expected": "AUTO_RESOLVE",
+        "note": "Pre-shipment address update request",
+        "text": (
+            "Hi, I need to change my shipping address for order ORD-2026-55188 "
+            "(Ergonomic Laptop Stand) before the package ships."
+        ),
+    },
+    {
+        "id": "del-missing",
+        "category": "Delivery",
+        "title": "Missing High-Value Order",
+        "expected": "ESCALATE",
+        "note": "Angry + repeat contact + order ≥ $300",
+        "text": (
+            "I already contacted support twice and still no reply! My Espresso Coffee Machine "
+            "($349.00, ORD-2026-55910) says delivered but never arrived — ridiculous!"
+        ),
+    },
+    # Refund
+    {
+        "id": "ref-std",
+        "category": "Refund",
+        "title": "Standard Return",
+        "expected": "AUTO_RESOLVE",
+        "note": "Standard 30-day return & refund ($74.50)",
+        "text": SAMPLE_TICKETS["Refund (Auto-Resolve)"],
+    },
+    {
+        "id": "ref-label",
+        "category": "Refund",
+        "title": "Return Label & Refund",
+        "expected": "AUTO_RESOLVE",
+        "note": "Prepaid return label request ($84.00)",
+        "text": (
+            "Please send a prepaid return label for my Weighted Cotton Blanket "
+            "(Order ORD-2026-66345) so I can get a refund of $84.00."
+        ),
+    },
+    {
+        "id": "ref-repeat",
+        "category": "Refund",
+        "title": "Repeat Refund Complaint",
+        "expected": "ESCALATE",
+        "note": "Low conf + Angry + 3rd contact + $378 order",
+        "text": (
+            "This is the third time I contacted you about the refund for my Ceramic Nonstick "
+            "Cookware Set (Order ORD-2026-66904, $378.00). Return was received, still no reply — unacceptable!"
+        ),
+    },
+    # Payment
+    {
+        "id": "pay-invoice",
+        "category": "Payment",
+        "title": "Invoice / Receipt",
+        "expected": "AUTO_RESOLVE",
+        "note": "GST invoice & receipt resend",
+        "text": (
+            "Hi, could you resend the payment receipt and GST invoice for my Mechanical Gaming Keyboard "
+            "(Order ORD-2026-77210, $129.00)?"
+        ),
+    },
+    {
+        "id": "pay-failed",
+        "category": "Payment",
+        "title": "Failed Payment Check",
+        "expected": "AUTO_RESOLVE",
+        "note": "Checkout failed, money deducted (FAQ-PAY-01)",
+        "text": (
+            "My payment failed during checkout for order ORD-2026-77305 "
+            "(Bluetooth Portable Speaker, $89.99), but the money was deducted from my bank account."
+        ),
+    },
+    {
+        "id": "pay-double",
+        "category": "Payment",
+        "title": "Double Charge + Chargeback",
+        "expected": "ESCALATE",
+        "note": "Angry + chargeback keyword + repeat charge",
+        "text": SAMPLE_TICKETS["Payment (Escalate - Angry)"],
+    },
+    # Product Issue
+    {
+        "id": "prod-warranty",
+        "category": "Product Issue",
+        "title": "Setup & Warranty Info",
+        "expected": "AUTO_RESOLVE",
+        "note": "Product warranty & setup inquiry",
+        "text": (
+            "Hi, what is the warranty period and setup guide for my 4K Ultra HD Webcam "
+            "(Order ORD-2026-88115)?"
+        ),
+    },
+    {
+        "id": "prod-wrong",
+        "category": "Product Issue",
+        "title": "Wrong Item Shipped",
+        "expected": "AUTO_RESOLVE",
+        "note": "Replacement request (Negative sentiment)",
+        "text": (
+            "You shipped me the wrong item in order ORD-2026-88240 "
+            "(Running Shoes Pro, $114.95). Please replace it with the correct item."
+        ),
+    },
+    {
+        "id": "prod-safety",
+        "category": "Product Issue",
+        "title": "Overheating Safety Hazard",
+        "expected": "ESCALATE",
+        "note": "Angry + fire hazard / recall keyword",
+        "text": SAMPLE_TICKETS["Product (Escalate - Safety)"],
+    },
+]
+
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -1282,9 +1409,38 @@ def main():
     # TAB 1: SUPPORT CHAT CONSOLE
     # ------------------------------------------------------------------
     with tab_chat:
+        with st.expander(
+            f"🧪 Prebuilt Test Tickets ({len(PREBUILT_TICKETS)} ready-to-run scenarios)",
+            expanded=(len(st.session_state["chat_history"]) == 0),
+        ):
+            filter_choice = st.radio(
+                "Filter by category",
+                ["All", "Delivery", "Refund", "Payment", "Product Issue"],
+                horizontal=True,
+                label_visibility="collapsed",
+                key="prebuilt_cat_filter",
+            )
+            filtered_presets = [
+                t for t in PREBUILT_TICKETS
+                if filter_choice == "All" or t["category"] == filter_choice
+            ]
+            cols = st.columns(3)
+            for idx, preset in enumerate(filtered_presets):
+                with cols[idx % 3]:
+                    badge = "🟢 Auto-Resolve" if preset["expected"] == "AUTO_RESOLVE" else "🔴 Escalate"
+                    with st.container(border=True):
+                        st.markdown(f"**{preset['title']}**")
+                        st.caption(f"{preset['category']} · {badge}  \n{preset['note']}")
+                        if st.button(
+                            "Run Test",
+                            key=f"prebuilt_btn_{preset['id']}",
+                            width="stretch",
+                        ):
+                            st.session_state["queued_ticket"] = preset["text"]
+
         if not st.session_state["chat_history"]:
             st.info(
-                "Submit an e-commerce support ticket below (or click a **Quick Sample Ticket** in the sidebar) "
+                "Click any **Prebuilt Test Ticket** above (or enter your own below) "
                 "to watch all 6 agents analyze, classify, retrieve RAG knowledge, draft a response, and decide "
                 "whether to auto-resolve or escalate."
             )
