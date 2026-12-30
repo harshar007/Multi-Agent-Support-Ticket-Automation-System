@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 
 import joblib
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
@@ -177,6 +178,11 @@ class FeedbackRequest(BaseModel):
     corrected_response: Optional[str] = None
     comment: str = ""
     reviewer: str = "api_reviewer"
+
+
+@app.get("/", include_in_schema=False)
+def root_redirect() -> RedirectResponse:
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health", tags=["System"])
