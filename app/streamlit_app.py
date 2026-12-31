@@ -1469,36 +1469,6 @@ def main():
                 render_decision_card(res)
             st.session_state["chat_history"].append({"ticket_text": incoming_text.strip(), "result": res})
 
-        # Feedback Loop panel for the most recent ticket
-        if st.session_state["chat_history"]:
-            latest_res = st.session_state["chat_history"][-1]["result"]
-            st.divider()
-            st.subheader(f"🔁 Continuous Learning Feedback — `{latest_res['ticket_id']}`")
-            with st.form(key=f"fb_form_{latest_res['ticket_id']}"):
-                f_col1, f_col2 = st.columns([1, 2])
-                with f_col1:
-                    verdict = st.radio("Response quality", ["Correct", "Needs Correction"], horizontal=False)
-                with f_col2:
-                    hint_text = st.text_input("Optional prompt-strategy hint", placeholder="e.g., Mention carrier trace timeline clearly")
-                corrected_text = st.text_area(
-                    "If 'Needs Correction', provide the ideal resolution (indexed live into FAISS Long-Term Memory):",
-                    height=85,
-                )
-                submitted = st.form_submit_button("Submit Feedback & Update Memory", type="primary")
-                if submitted:
-                    fb_res = runtime["learning_agent"].record_feedback(
-                        ticket_id=latest_res["ticket_id"],
-                        is_correct=(verdict == "Correct"),
-                        corrected_response=corrected_text.strip() or None,
-                        comment=hint_text.strip(),
-                        reviewer="streamlit_user",
-                    )
-                    st.success(
-                        f"Feedback #{fb_res['feedback_id']} saved! FAISS docs: **{fb_res['faiss_total_docs']}**"
-                    )
-                    for act in fb_res["actions_taken"]:
-                        st.write(f"- {act}")
-
     # ------------------------------------------------------------------
     # TAB 2: ANALYTICS & EVALUATION
     # ------------------------------------------------------------------
